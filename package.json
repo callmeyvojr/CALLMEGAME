@@ -1,7 +1,7 @@
 {
   "name": "callmegame",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.2.1",
   "description": "Plateforme web modulaire de jeux vidéo 2D CALLMEGAME — Play. Enjoy. Repeat.",
   "type": "module",
   "scripts": {

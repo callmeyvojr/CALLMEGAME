@@ -1,10 +1,23 @@
 import { BaseGame } from '@core/BaseGame.js';
 
+const SIZE = 4;
+const TARGET = 2048;
+
 export default class Callme2048 extends BaseGame {
-  onStart() {
-    this.grid = Array.from({ length: 4 }, () => Array(4).fill(0));
+  constructor(options) {
+    super(options);
+    this.container.classList.add('game-content-fit');
+    this.container.style.touchAction = 'none';
     this._touchStart = null;
     this._registerSwipeControls();
+  }
+
+  onStart() {
+    this.grid = Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
+    this.hasWon = false;
+    this.message = '';
+    this.undoState = null;
+    this.spawnedCell = null;
     this._spawn();
     this._spawn();
     this._render();
@@ -13,6 +26,7 @@ export default class Callme2048 extends BaseGame {
   _registerSwipeControls() {
     const handlePointerDown = (event) => {
       if (event.pointerType === 'mouse' && event.button !== 0) return;
+      if (event.target.closest('button')) return;
       this._touchStart = { x: event.clientX, y: event.clientY };
       if (typeof this.container.setPointerCapture === 'function') {
         this.container.setPointerCapture(event.pointerId);
@@ -24,22 +38,19 @@ export default class Callme2048 extends BaseGame {
       const dx = event.clientX - this._touchStart.x;
       const dy = event.clientY - this._touchStart.y;
       this._touchStart = null;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
 
-      if (Math.max(Math.abs(dx), Math.abs(dy)) < 28) return;
-      if (Math.abs(dx) > Math.abs(dy)) {
-        this._move(dx > 0 ? 'right' : 'left');
-      } else {
-        this._move(dy > 0 ? 'down' : 'up');
-      }
+      if (Math.abs(dx) > Math.abs(dy)) this._move(dx > 0 ? 'right' : 'left');
+      else this._move(dy > 0 ? 'down' : 'up');
+    };
+
+    const handlePointerCancel = () => {
+      this._touchStart = null;
     };
 
     this.container.addEventListener('pointerdown', handlePointerDown);
     this.container.addEventListener('pointerup', handlePointerUp);
-    const handlePointerCancel = () => {
-      this._touchStart = null;
-    };
     this.container.addEventListener('pointercancel', handlePointerCancel);
-
     this.registerCleanup(() => {
       this.container.removeEventListener('pointerdown', handlePointerDown);
       this.container.removeEventListener('pointerup', handlePointerUp);
@@ -49,127 +60,175 @@ export default class Callme2048 extends BaseGame {
 
   _spawn() {
     const empty = [];
-    for (let r = 0; r < 4; r++) {
-      for (let c = 0; c < 4; c++) {
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
         if (this.grid[r][c] === 0) empty.push([r, c]);
       }
     }
+
     if (!empty.length) return;
     const [r, c] = empty[Math.floor(Math.random() * empty.length)];
     this.grid[r][c] = Math.random() < 0.9 ? 2 : 4;
+    this.spawnedCell = `${r}-${c}`;
   }
 
   _slideRow(row) {
-    const nonZero = row.filter((v) => v !== 0);
-    const out = [];
-    for (let i = 0; i < nonZero.length; i++) {
-      if (nonZero[i] === nonZero[i + 1]) {
-        const merged = nonZero[i] * 2;
-        out.push(merged);
-        this.addScore(merged);
-        this.sound?.play('point');
+    const tiles = row.filter(Boolean);
+    const result = [];
+    let score = 0;
+
+    for (let i = 0; i < tiles.length; i++) {
+      if (tiles[i] === tiles[i + 1]) {
+        const merged = tiles[i] * 2;
+        result.push(merged);
+        score += merged;
         i += 1;
       } else {
-        out.push(nonZero[i]);
+        result.push(tiles[i]);
       }
     }
-    while (out.length < 4) out.push(0);
-    return out;
+
+    while (result.length < SIZE) result.push(0);
+    return { row: result, score };
   }
 
-  _move(dir) {
+  _move(direction) {
     if (!this.isRunning || this.isPaused || this.isGameOver) return;
-    let moved = false;
 
-    const getRow = (i) => {
-      if (dir === 'left') return [...this.grid[i]];
-      if (dir === 'right') return [...this.grid[i]].reverse();
-      if (dir === 'up') return [0, 1, 2, 3].map((r) => this.grid[r][i]);
-      return [0, 1, 2, 3].map((r) => this.grid[3 - r][i]);
-    };
+    const nextGrid = Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
+    let mergedScore = 0;
 
-    const setRow = (i, line) => {
-      let finalLine = line;
-      if (dir === 'right') finalLine = [...line].reverse();
-      if (dir === 'down') finalLine = [...line].reverse();
+    for (let i = 0; i < SIZE; i++) {
+      const indices = direction === 'left' || direction === 'right'
+        ? Array.from({ length: SIZE }, (_, index) => index)
+        : Array.from({ length: SIZE }, (_, index) => direction === 'up' ? index : SIZE - 1 - index);
+      const line = indices.map((index) => (
+        direction === 'left' || direction === 'right'
+          ? this.grid[i][index]
+          : this.grid[index][i]
+      ));
+      const { row, score } = this._slideRow(
+        direction === 'right' ? [...line].reverse() : line
+      );
+      const movedLine = direction === 'right' ? [...row].reverse() : row;
+      mergedScore += score;
 
-      if (dir === 'left') {
-        if (this.grid[i].some((value, c) => value !== finalLine[c])) moved = true;
-        this.grid[i] = [...finalLine];
-      } else if (dir === 'right') {
-        if (this.grid[i].some((value, c) => value !== finalLine[c])) moved = true;
-        this.grid[i] = [...finalLine];
-      } else if (dir === 'up') {
-        [0, 1, 2, 3].forEach((r) => {
-          if (this.grid[r][i] !== line[r]) moved = true;
-          this.grid[r][i] = line[r];
-        });
-      } else {
-        [0, 1, 2, 3].forEach((r) => {
-          const value = line[3 - r];
-          if (this.grid[r][i] !== value) moved = true;
-          this.grid[r][i] = value;
-        });
-      }
-    };
-
-    for (let i = 0; i < 4; i++) {
-      setRow(i, this._slideRow(getRow(i)));
+      indices.forEach((index, position) => {
+        if (direction === 'left' || direction === 'right') nextGrid[i][index] = movedLine[position];
+        else nextGrid[index][i] = movedLine[position];
+      });
     }
 
-    if (moved) {
-      this._spawn();
-      this._render();
-      if (!this._hasMoves()) {
-        this.triggerGameOver();
-      }
+    const moved = nextGrid.some((row, r) => row.some((value, c) => value !== this.grid[r][c]));
+    if (!moved) return;
+
+    this.undoState = {
+      grid: this.grid.map((row) => [...row]),
+      score: this.score,
+      hasWon: this.hasWon
+    };
+    this.grid = nextGrid;
+    this.spawnedCell = null;
+    if (mergedScore > 0) {
+      this.addScore(mergedScore);
+      this.sound?.play('point');
     }
+    this._spawn();
+
+    if (!this.hasWon && this.grid.some((row) => row.some((value) => value >= TARGET))) {
+      this.hasWon = true;
+      this.message = '2048 atteint ! Continuez pour viser plus haut.';
+      this.sound?.play('win');
+    } else if (!this.hasWon) {
+      this.message = '';
+    }
+
+    const noMovesLeft = !this._hasMoves();
+    if (noMovesLeft) this.message = 'Plus de coups possibles';
+    this._render();
+    if (noMovesLeft) this.triggerGameOver();
+  }
+
+  _undo() {
+    if (!this.isRunning || this.isPaused || this.isGameOver || !this.undoState) return;
+    const previous = this.undoState;
+    this.grid = previous.grid;
+    this.hasWon = previous.hasWon;
+    this.message = this.hasWon ? '2048 atteint ! Continuez pour viser plus haut.' : '';
+    this.undoState = null;
+    this.spawnedCell = null;
+    this.setScore(previous.score);
+    this._render();
   }
 
   _hasMoves() {
-    for (let r = 0; r < 4; r++) {
-      for (let c = 0; c < 4; c++) {
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
         if (this.grid[r][c] === 0) return true;
-        if (c < 3 && this.grid[r][c] === this.grid[r][c + 1]) return true;
-        if (r < 3 && this.grid[r][c] === this.grid[r + 1][c]) return true;
+        if (c < SIZE - 1 && this.grid[r][c] === this.grid[r][c + 1]) return true;
+        if (r < SIZE - 1 && this.grid[r][c] === this.grid[r + 1][c]) return true;
       }
     }
     return false;
   }
 
-  onKeyDown(e) {
-    const k = String(e.key).toLowerCase();
-    if (k === 'arrowleft' || k === 'a' || k === 'q') this._move('left');
-    else if (k === 'arrowright' || k === 'd') this._move('right');
-    else if (k === 'arrowup' || k === 'w' || k === 'z') this._move('up');
-    else if (k === 'arrowdown' || k === 's') this._move('down');
+  onKeyDown(event) {
+    const key = String(event.key || '').toLowerCase();
+    if (event.ctrlKey && key === 'z') this._undo();
+    else if (key === 'u') this._undo();
+    else if (key === 'arrowleft' || key === 'a' || key === 'q') this._move('left');
+    else if (key === 'arrowright' || key === 'd') this._move('right');
+    else if (key === 'arrowup' || key === 'w' || key === 'z') this._move('up');
+    else if (key === 'arrowdown' || key === 's') this._move('down');
   }
 
   onTouchAction(action, pressed) {
-    if (pressed && ['up', 'down', 'left', 'right'].includes(action)) {
-      this._move(action);
-    }
+    if (pressed && ['up', 'down', 'left', 'right'].includes(action)) this._move(action);
   }
 
   _render() {
     this.container.innerHTML = '';
-    const wrap = document.createElement('div');
-    wrap.className = 'callme2048-grid';
-    wrap.setAttribute('role', 'grid');
-    wrap.setAttribute('aria-label', 'Plateau 2048');
-    wrap.style.cssText = 'display:grid;grid-template-columns:repeat(4,minmax(56px,72px));gap:8px;padding:14px;background:#141821;border-radius:12px;border:1px solid #252B38;width:fit-content;max-width:calc(100% - 28px);box-sizing:border-box;';
+    const game = document.createElement('div');
+    game.className = 'callme2048';
 
-    for (let r = 0; r < 4; r++) {
-      for (let c = 0; c < 4; c++) {
-        const val = this.grid[r][c];
+    const toolbar = document.createElement('div');
+    toolbar.className = 'callme2048-toolbar';
+    const status = document.createElement('p');
+    status.className = 'callme2048-status';
+    status.setAttribute('role', 'status');
+    status.setAttribute('aria-live', 'polite');
+    status.textContent = this.message || 'Glissez les tuiles pour les fusionner.';
+
+    const undo = document.createElement('button');
+    undo.type = 'button';
+    undo.className = 'callme2048-undo';
+    undo.textContent = 'Annuler';
+    undo.disabled = !this.undoState;
+    undo.setAttribute('aria-label', 'Annuler le dernier déplacement');
+    undo.addEventListener('click', () => this._undo());
+    toolbar.append(status, undo);
+
+    const board = document.createElement('div');
+    board.className = 'callme2048-board';
+    board.setAttribute('role', 'grid');
+    board.setAttribute('aria-label', 'Plateau 2048');
+
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        const value = this.grid[r][c];
         const tile = document.createElement('div');
-        tile.textContent = val ? String(val) : '';
+        tile.className = 'callme2048-tile';
+        tile.dataset.value = String(value);
         tile.setAttribute('role', 'gridcell');
-        tile.setAttribute('aria-label', val ? String(val) : 'Case vide');
-        tile.style.cssText = `width:clamp(56px,18vw,72px);height:clamp(56px,18vw,72px);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(1rem,4vw,1.35rem);background:${val ? (val >= 128 ? '#8B5CF6' : '#1E2534') : '#0B0D12'};color:#F8FAFC;`;
-        wrap.appendChild(tile);
+        tile.setAttribute('aria-label', value ? String(value) : 'Case vide');
+        if (value) tile.textContent = String(value);
+        if (this.spawnedCell === `${r}-${c}`) tile.classList.add('is-new');
+        board.appendChild(tile);
       }
     }
-    this.container.appendChild(wrap);
+
+    game.append(toolbar, board);
+    this.container.appendChild(game);
+    this.spawnedCell = null;
   }
 }

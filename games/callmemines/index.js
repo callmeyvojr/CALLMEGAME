@@ -1,6 +1,11 @@
 import { BaseGame } from '@core/BaseGame.js';
 
 export default class CallmeMines extends BaseGame {
+  constructor(options) {
+    super(options);
+    this.container.classList.add('game-content-fit');
+  }
+
   onStart() {
     this.size = 8;
     this.minesCount = 10;
@@ -45,32 +50,57 @@ export default class CallmeMines extends BaseGame {
 
   _toggleFlagMode(toggle) {
     this.flagMode = !this.flagMode;
-    const label = this.flagMode ? 'Mode Drapeau : ACTIF' : 'Mode Révéler (Clic droit = Drapeau)';
-    const button = toggle || this.container.querySelector('button');
-    if (button) button.textContent = label;
+    const button = toggle || this.container.querySelector('.mines-toggle');
+    if (button) {
+      button.textContent = this.flagMode ? '🚩 Mode drapeau actif' : '✦ Révéler les cases';
+      button.setAttribute('aria-pressed', String(this.flagMode));
+    }
+    this._refreshStatus();
   }
 
   _renderBoard() {
     this.container.innerHTML = '';
     const wrap = document.createElement('div');
-    wrap.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px;';
+    wrap.className = 'mines-game';
 
     const toggle = document.createElement('button');
     toggle.type = 'button';
-    toggle.textContent = this.flagMode ? 'Mode Drapeau : ACTIF' : 'Mode Révéler (Clic droit = Drapeau)';
-    toggle.style.cssText = 'min-height:44px;padding:8px 12px;border-radius:8px;background:#141821;border:1px solid #252B38;color:#F8FAFC;font-size:0.82rem;';
+    toggle.className = 'mines-toggle';
+    toggle.textContent = this.flagMode ? '🚩 Mode drapeau actif' : '✦ Révéler les cases';
+    toggle.setAttribute('aria-pressed', String(this.flagMode));
     toggle.addEventListener('click', () => this._toggleFlagMode(toggle));
-    wrap.appendChild(toggle);
+
+    const toolbar = document.createElement('div');
+    toolbar.className = 'mines-toolbar';
+    toolbar.appendChild(toggle);
+
+    const stats = document.createElement('div');
+    stats.className = 'mines-stats';
+    stats.innerHTML = `
+      <span class="mines-counter" data-mines-flags></span>
+      <span class="mines-counter" data-mines-safe></span>
+    `;
+    toolbar.appendChild(stats);
+    wrap.appendChild(toolbar);
+
+    const help = document.createElement('p');
+    help.className = 'mines-help';
+    help.textContent = 'Touchez une case pour la révéler · activez le drapeau pour la marquer.';
+    wrap.appendChild(help);
 
     const gridEl = document.createElement('div');
-    gridEl.style.cssText = `display:grid;grid-template-columns:repeat(${this.size},minmax(34px,42px));gap:4px;width:min(364px,100%);`;
+    gridEl.className = 'mines-board';
+    gridEl.setAttribute('role', 'grid');
+    gridEl.setAttribute('aria-label', 'Champ de mines, 8 colonnes et 8 lignes');
 
     for (let r = 0; r < this.size; r++) {
       for (let c = 0; c < this.size; c++) {
         const cell = this.grid[r][c];
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.style.cssText = 'width:100%;aspect-ratio:1;border-radius:6px;background:#141821;border:1px solid #252B38;font-weight:700;font-size:clamp(0.8rem,4vw,0.95rem);';
+        btn.className = 'mines-tile';
+        btn.setAttribute('role', 'gridcell');
+        btn.setAttribute('aria-label', `Ligne ${r + 1}, colonne ${c + 1}, case cachée`);
         btn.addEventListener('click', () => this._onCellClick(r, c, btn, this.flagMode));
         btn.addEventListener('contextmenu', (e) => {
           e.preventDefault();
@@ -83,6 +113,16 @@ export default class CallmeMines extends BaseGame {
 
     wrap.appendChild(gridEl);
     this.container.appendChild(wrap);
+    this._refreshStatus();
+  }
+
+  _refreshStatus() {
+    const flags = this.grid.flat().filter((cell) => cell.flag).length;
+    const safeTotal = this.size * this.size - this.minesCount;
+    const flagsLabel = this.container.querySelector('[data-mines-flags]');
+    const safeLabel = this.container.querySelector('[data-mines-safe]');
+    if (flagsLabel) flagsLabel.textContent = `🚩 ${flags} / ${this.minesCount}`;
+    if (safeLabel) safeLabel.textContent = `Cases sûres ${this.revealed} / ${safeTotal}`;
   }
 
   _onCellClick(r, c, btn, forceFlag) {
@@ -92,18 +132,34 @@ export default class CallmeMines extends BaseGame {
 
     if (forceFlag) {
       cell.flag = !cell.flag;
-      btn.textContent = cell.flag ? '🚩' : '';
+      btn.textContent = cell.flag ? '⚑' : '';
+      btn.classList.toggle('is-flagged', cell.flag);
+      btn.setAttribute('aria-label', `Ligne ${r + 1}, colonne ${c + 1}, ${cell.flag ? 'drapeau posé' : 'case cachée'}`);
+      this._refreshStatus();
+      this.sound?.play('click');
       return;
     }
     if (cell.flag) return;
 
     if (cell.mine) {
-      btn.textContent = '💣';
-      btn.style.background = '#7F1D1D';
+      btn.textContent = '✹';
+      btn.classList.add('is-exploded');
+      btn.setAttribute('aria-label', `Ligne ${r + 1}, colonne ${c + 1}, mine déclenchée`);
+      this.grid.flat().forEach((mineCell) => {
+        if (mineCell.mine && !mineCell.flag && mineCell.el) {
+          mineCell.el.textContent = '✹';
+          mineCell.el.classList.add('is-mine');
+          mineCell.el.setAttribute('aria-label', 'Mine');
+        } else if (mineCell.flag && !mineCell.mine && mineCell.el) {
+          mineCell.el.textContent = '×';
+          mineCell.el.classList.add('is-wrong-flag');
+        }
+      });
       return this.triggerGameOver();
     }
 
     this._floodReveal(r, c);
+    this._refreshStatus();
     const totalSafe = this.size * this.size - this.minesCount;
     if (this.revealed >= totalSafe) {
       this.sound?.play('win');
@@ -120,8 +176,11 @@ export default class CallmeMines extends BaseGame {
     this.revealed += 1;
     this.addScore(10);
     this.sound?.play('click');
-    cell.el.style.background = '#1E2534';
-    cell.el.style.color = '#93C5FD';
+    cell.el.classList.add('is-open');
+    cell.el.dataset.number = String(cell.adj);
+    cell.el.setAttribute('aria-label', cell.adj
+      ? `Ligne ${r + 1}, colonne ${c + 1}, ${cell.adj} mines à proximité`
+      : `Ligne ${r + 1}, colonne ${c + 1}, case vide révélée`);
     if (cell.adj > 0) {
       cell.el.textContent = String(cell.adj);
     } else {

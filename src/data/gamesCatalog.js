@@ -44,7 +44,11 @@ export const GAMES_CATALOG = [
     isNew: false,
     accentColor: '#F59E0B',
     shortDesc: "Faites rebondir la balle avec votre raquette pour détruire toutes les briques.",
-    instructions: ["Flèche Gauche/Droite, A/D ou boutons tactiles pour déplacer la raquette.", "Détruisez toutes les rangées de briques sans perdre vos vies."],
+    instructions: [
+      "Flèches, A/D, souris ou boutons tactiles pour déplacer la raquette.",
+      "Espace, clic ou touche sur le plateau pour lancer la balle.",
+      "Vous avez 3 vies ; chaque niveau ajoute des rangées et accélère la balle."
+    ],
     touchControls: ["left", "right"]
   },
   {
@@ -116,7 +120,11 @@ export const GAMES_CATALOG = [
     isNew: true,
     accentColor: '#F97316',
     shortDesc: "Faites glisser les tuiles de même valeur pour atteindre la tuile 2048.",
-    instructions: ["Flèches, ZQSD ou glissement tactile pour déplacer toutes les tuiles."],
+    instructions: [
+      "Flèches, ZQSD, glissement ou boutons tactiles pour déplacer les tuiles.",
+      "Annulez le dernier coup avec le bouton Annuler, U ou Ctrl+Z.",
+      "Atteignez 2048 et continuez à jouer pour battre votre record."
+    ],
     touchControls: ["up", "down", "left", "right"]
   },
   {
@@ -152,7 +160,10 @@ export const GAMES_CATALOG = [
     isNew: true,
     accentColor: '#22C55E',
     shortDesc: "Enchaînez les sauts de plateforme en plateforme vers les sommets.",
-    instructions: ["Gauche/Droite ou A/D (ou boutons tactiles) pour orienter votre saut."],
+    instructions: [
+      "Gauche/Droite ou A/D (ou boutons tactiles) pour orienter votre saut.",
+      "Les plateformes bleues bougent ; les oranges vous propulsent plus haut."
+    ],
     touchControls: ["left", "right"]
   },
   {
@@ -188,8 +199,11 @@ export const GAMES_CATALOG = [
     isNew: true,
     accentColor: '#6366F1',
     shortDesc: "Pilotez votre chasseur spatial et repoussez les vagues d'envahisseurs.",
-    instructions: ["Gauche/Droite pour naviguer, Espace ou Tir pour faire feu."],
-    touchControls: ["left", "right", "fire"]
+    instructions: [
+      "Gauche/Droite, A/D ou boutons tactiles pour piloter.",
+      "Votre chasseur tire automatiquement ; esquivez les vagues et détruisez les envahisseurs."
+    ],
+    touchControls: ["left", "right"]
   },
   {
     id: 'callmepuzzle',

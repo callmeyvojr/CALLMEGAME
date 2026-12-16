@@ -3,13 +3,13 @@ import { BaseGame } from './BaseGame.js';
 export class Canvas2DGame extends BaseGame {
   constructor({ container, gameId, sound, width = 640, height = 480 }) {
     super({ container, gameId, sound });
+    this.container.classList.add('game-canvas-stage');
     this.width = width;
     this.height = height;
     this.canvas = document.createElement('canvas');
     this.canvas.width = width;
     this.canvas.height = height;
     this.ctx = this.canvas.getContext('2d');
-    this.container.innerHTML = '';
     this.container.appendChild(this.canvas);
   }
 
