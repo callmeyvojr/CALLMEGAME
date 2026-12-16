@@ -20,13 +20,13 @@ export default class CallmePuzzle extends BaseGame {
   _render() {
     this.container.innerHTML = '';
     const grid = document.createElement('div');
-    grid.style.cssText = 'display:grid;grid-template-columns:repeat(4,72px);gap:8px;padding:14px;background:#141821;border-radius:12px;border:1px solid #252B38;';
+    grid.style.cssText = 'display:grid;grid-template-columns:repeat(4,minmax(54px,72px));gap:8px;padding:14px;background:#141821;border-radius:12px;border:1px solid #252B38;width:min(344px,100%);box-sizing:border-box;';
 
     this.tiles.forEach((val, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.textContent = val ? String(val) : '';
-      btn.style.cssText = `width:72px;height:72px;border-radius:8px;font-weight:800;font-size:1.2rem;background:${val ? '#1E2534' : 'transparent'};border:${val ? '1px solid #252B38' : 'none'};color:#F8FAFC;`;
+      btn.style.cssText = `width:100%;aspect-ratio:1;border-radius:8px;font-weight:800;font-size:clamp(1rem,5vw,1.2rem);background:${val ? '#1E2534' : 'transparent'};border:${val ? '1px solid #252B38' : 'none'};color:#F8FAFC;`;
       btn.addEventListener('click', () => this._tryMove(idx));
       grid.appendChild(btn);
     });

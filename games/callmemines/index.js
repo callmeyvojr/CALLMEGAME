@@ -39,8 +39,15 @@ export default class CallmeMines extends BaseGame {
 
   onTouchAction(action, pressed) {
     if (pressed && action === 'flag') {
-      this.flagMode = !this.flagMode;
+      this._toggleFlagMode();
     }
+  }
+
+  _toggleFlagMode(toggle) {
+    this.flagMode = !this.flagMode;
+    const label = this.flagMode ? 'Mode Drapeau : ACTIF' : 'Mode Révéler (Clic droit = Drapeau)';
+    const button = toggle || this.container.querySelector('button');
+    if (button) button.textContent = label;
   }
 
   _renderBoard() {
@@ -51,22 +58,19 @@ export default class CallmeMines extends BaseGame {
     const toggle = document.createElement('button');
     toggle.type = 'button';
     toggle.textContent = this.flagMode ? 'Mode Drapeau : ACTIF' : 'Mode Révéler (Clic droit = Drapeau)';
-    toggle.style.cssText = 'padding:6px 12px;border-radius:8px;background:#141821;border:1px solid #252B38;color:#F8FAFC;font-size:0.82rem;';
-    toggle.addEventListener('click', () => {
-      this.flagMode = !this.flagMode;
-      toggle.textContent = this.flagMode ? 'Mode Drapeau : ACTIF' : 'Mode Révéler (Clic droit = Drapeau)';
-    });
+    toggle.style.cssText = 'min-height:44px;padding:8px 12px;border-radius:8px;background:#141821;border:1px solid #252B38;color:#F8FAFC;font-size:0.82rem;';
+    toggle.addEventListener('click', () => this._toggleFlagMode(toggle));
     wrap.appendChild(toggle);
 
     const gridEl = document.createElement('div');
-    gridEl.style.cssText = `display:grid;grid-template-columns:repeat(${this.size},42px);gap:4px;`;
+    gridEl.style.cssText = `display:grid;grid-template-columns:repeat(${this.size},minmax(34px,42px));gap:4px;width:min(364px,100%);`;
 
     for (let r = 0; r < this.size; r++) {
       for (let c = 0; c < this.size; c++) {
         const cell = this.grid[r][c];
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.style.cssText = 'width:42px;height:42px;border-radius:6px;background:#141821;border:1px solid #252B38;font-weight:700;font-size:0.95rem;';
+        btn.style.cssText = 'width:100%;aspect-ratio:1;border-radius:6px;background:#141821;border:1px solid #252B38;font-weight:700;font-size:clamp(0.8rem,4vw,0.95rem);';
         btn.addEventListener('click', () => this._onCellClick(r, c, btn, this.flagMode));
         btn.addEventListener('contextmenu', (e) => {
           e.preventDefault();

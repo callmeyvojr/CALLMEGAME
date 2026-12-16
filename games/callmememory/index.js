@@ -15,13 +15,13 @@ export default class CallmeMemory extends BaseGame {
 
     this.container.innerHTML = '';
     const board = document.createElement('div');
-    board.style.cssText = 'display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;max-width:440px;padding:16px;';
+    board.style.cssText = 'display:grid;grid-template-columns:repeat(4,minmax(64px,1fr));gap:10px;width:min(440px,100%);max-width:440px;padding:16px;box-sizing:border-box;';
 
     deck.forEach((card) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.textContent = '?';
-      btn.style.cssText = 'height:74px;border-radius:10px;background:#141821;border:1px solid #252B38;font-size:1.6rem;font-weight:700;color:#94A3B8;';
+      btn.style.cssText = 'width:100%;min-height:64px;aspect-ratio:1;border-radius:10px;background:#141821;border:1px solid #252B38;font-size:clamp(1.25rem,6vw,1.6rem);font-weight:700;color:#94A3B8;';
       btn.addEventListener('click', () => this._flipCard(card, btn));
       board.appendChild(btn);
       card.el = btn;

@@ -22,13 +22,13 @@ export default class CallmeXo extends BaseGame {
   _render() {
     this.container.innerHTML = '';
     const grid = document.createElement('div');
-    grid.style.cssText = 'display:grid;grid-template-columns:repeat(3,86px);gap:10px;padding:16px;';
+    grid.style.cssText = 'display:grid;grid-template-columns:repeat(3,minmax(72px,86px));gap:10px;padding:16px;width:min(278px,100%);box-sizing:border-box;';
 
     this.board.forEach((cell, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.textContent = cell || '';
-      btn.style.cssText = `width:86px;height:86px;border-radius:12px;background:#141821;border:1px solid #252B38;font-size:2.1rem;font-weight:800;color:${cell === 'X' ? '#8B5CF6' : '#3B82F6'};`;
+      btn.style.cssText = `width:100%;aspect-ratio:1;border-radius:12px;background:#141821;border:1px solid #252B38;font-size:clamp(1.8rem,8vw,2.1rem);font-weight:800;color:${cell === 'X' ? '#8B5CF6' : '#3B82F6'};`;
       btn.addEventListener('click', () => this._playHuman(idx));
       grid.appendChild(btn);
     });
@@ -48,6 +48,7 @@ export default class CallmeXo extends BaseGame {
         this.sound?.play('win');
         return this.triggerGameOver(this.score + 50);
       }
+      if (res1 === 'DRAW') return this.triggerGameOver(this.score + 10);
       return this.triggerGameOver(this.score + 10);
     }
 

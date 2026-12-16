@@ -71,7 +71,7 @@ export default class CallmeWord extends BaseGame {
         }
         const tile = document.createElement('div');
         tile.textContent = ch;
-        tile.style.cssText = `width:42px;height:42px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.15rem;background:${bg};border:1px solid ${border};color:#F8FAFC;`;
+        tile.style.cssText = `width:clamp(42px,12vw,54px);height:clamp(42px,12vw,54px);border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.15rem;background:${bg};border:1px solid ${border};color:#F8FAFC;`;
         row.appendChild(tile);
       }
       rowsEl.appendChild(row);
@@ -83,8 +83,9 @@ export default class CallmeWord extends BaseGame {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = ltr;
-      b.style.cssText = 'width:28px;height:32px;border-radius:5px;background:#141821;border:1px solid #252B38;font-weight:700;font-size:0.8rem;';
+      b.style.cssText = 'width:44px;height:44px;border-radius:5px;background:#141821;border:1px solid #252B38;font-weight:700;font-size:0.9rem;';
       b.addEventListener('click', () => {
+        if (!this.isRunning || this.isPaused || this.isGameOver) return;
         if (this.current.length < 5) {
           this.current += ltr;
           this.sound?.play('click');
@@ -97,8 +98,9 @@ export default class CallmeWord extends BaseGame {
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
     delBtn.textContent = '⌫';
-    delBtn.style.cssText = 'padding:0 10px;height:32px;border-radius:5px;background:#1E2534;border:1px solid #252B38;font-weight:700;';
+    delBtn.style.cssText = 'padding:0 14px;height:44px;border-radius:5px;background:#1E2534;border:1px solid #252B38;font-weight:700;';
     delBtn.addEventListener('click', () => {
+      if (!this.isRunning || this.isPaused || this.isGameOver) return;
       this.current = this.current.slice(0, -1);
       this._render();
     });
@@ -106,8 +108,11 @@ export default class CallmeWord extends BaseGame {
     const okBtn = document.createElement('button');
     okBtn.type = 'button';
     okBtn.textContent = 'OK';
-    okBtn.style.cssText = 'padding:0 12px;height:32px;border-radius:5px;background:#8B5CF6;color:#fff;font-weight:700;font-size:0.8rem;';
-    okBtn.addEventListener('click', () => this._submit());
+    okBtn.style.cssText = 'padding:0 14px;height:44px;border-radius:5px;background:#8B5CF6;color:#fff;font-weight:700;font-size:0.9rem;';
+    okBtn.addEventListener('click', () => {
+      if (!this.isRunning || this.isPaused || this.isGameOver) return;
+      this._submit();
+    });
 
     kbd.appendChild(delBtn);
     kbd.appendChild(okBtn);

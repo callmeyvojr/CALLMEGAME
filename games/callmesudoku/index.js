@@ -30,7 +30,7 @@ export default class CallmeSudoku extends BaseGame {
     box.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px;';
 
     const gridEl = document.createElement('div');
-    gridEl.style.cssText = 'display:grid;grid-template-columns:repeat(9,36px);gap:2px;background:#252B38;padding:4px;border-radius:8px;';
+    gridEl.style.cssText = 'display:grid;grid-template-columns:repeat(9,minmax(30px,36px));gap:2px;background:#252B38;padding:4px;border-radius:8px;width:min(348px,100%);box-sizing:border-box;';
 
     for (let r = 0; r < 9; r++) {
       for (let c = 0; c < 9; c++) {
@@ -39,7 +39,7 @@ export default class CallmeSudoku extends BaseGame {
         btn.type = 'button';
         const isSel = this.selected && this.selected.r === r && this.selected.c === c;
         btn.textContent = cell.val ? String(cell.val) : '';
-        btn.style.cssText = `width:36px;height:36px;font-weight:700;font-size:0.9rem;border-radius:4px;background:${isSel ? '#8B5CF6' : cell.fixed ? '#141821' : '#1E2534'};color:${cell.fixed ? '#94A3B8' : '#F8FAFC'};`;
+        btn.style.cssText = `width:100%;aspect-ratio:1;font-weight:700;font-size:clamp(0.75rem,3vw,0.9rem);border-radius:4px;background:${isSel ? '#8B5CF6' : cell.fixed ? '#141821' : '#1E2534'};color:${cell.fixed ? '#94A3B8' : '#F8FAFC'};`;
         btn.addEventListener('click', () => {
           this.selected = { r, c };
           this._render();
@@ -54,7 +54,7 @@ export default class CallmeSudoku extends BaseGame {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = String(n);
-      b.style.cssText = 'width:32px;height:32px;border-radius:6px;background:#141821;border:1px solid #252B38;font-weight:700;';
+      b.style.cssText = 'width:44px;height:44px;border-radius:6px;background:#141821;border:1px solid #252B38;font-weight:700;';
       b.addEventListener('click', () => this._placeNumber(n));
       numpad.appendChild(b);
     }

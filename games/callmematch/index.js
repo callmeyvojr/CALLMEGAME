@@ -29,7 +29,7 @@ export default class CallmeMatch extends BaseGame {
   _render() {
     this.container.innerHTML = '';
     const board = document.createElement('div');
-    board.style.cssText = `display:grid;grid-template-columns:repeat(${this.size},52px);gap:6px;padding:14px;background:#141821;border-radius:12px;border:1px solid #252B38;`;
+    board.style.cssText = `display:grid;grid-template-columns:repeat(${this.size},minmax(42px,52px));gap:6px;padding:14px;background:#141821;border-radius:12px;border:1px solid #252B38;width:min(358px,100%);box-sizing:border-box;`;
 
     for (let r = 0; r < this.size; r++) {
       for (let c = 0; c < this.size; c++) {
@@ -37,7 +37,7 @@ export default class CallmeMatch extends BaseGame {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.textContent = this.grid[r][c];
-        btn.style.cssText = `width:52px;height:52px;border-radius:8px;font-size:1.35rem;background:#0B0D12;border:2px solid ${isSel ? '#8B5CF6' : '#252B38'};`;
+        btn.style.cssText = `width:100%;aspect-ratio:1;border-radius:8px;font-size:clamp(1.05rem,5vw,1.35rem);background:#0B0D12;border:2px solid ${isSel ? '#8B5CF6' : '#252B38'};`;
         btn.addEventListener('click', () => this._tap(r, c));
         board.appendChild(btn);
       }
@@ -62,7 +62,11 @@ export default class CallmeMatch extends BaseGame {
       this.grid[a.r][a.c] = this.grid[r][c];
       this.grid[r][c] = tmp;
       this.selected = null;
-      this._resolveMatches();
+      if (!this._resolveMatches()) {
+        const back = this.grid[a.r][a.c];
+        this.grid[a.r][a.c] = this.grid[r][c];
+        this.grid[r][c] = back;
+      }
     } else {
       this.selected = { r, c };
     }
@@ -93,6 +97,8 @@ export default class CallmeMatch extends BaseGame {
         const [r, c] = key.split(',').map(Number);
         this.grid[r][c] = GEMS[Math.floor(Math.random() * GEMS.length)];
       });
+      return true;
     }
+    return false;
   }
 }

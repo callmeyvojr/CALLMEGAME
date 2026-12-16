@@ -29,7 +29,7 @@ export default class CallmeSnake extends Canvas2DGame {
   }
 
   _queueDir(dx, dy) {
-    if (dx === -this.dir.x && dy === -this.dir.y) return;
+    if (dx === -this.nextDir.x && dy === -this.nextDir.y) return;
     this.nextDir = { x: dx, y: dy };
   }
 

@@ -64,3 +64,11 @@ async function renderRoute() {
 window.addEventListener('hashchange', renderRoute);
 window.addEventListener('DOMContentLoaded', renderRoute);
 renderRoute();
+
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch((error) => {
+      console.warn('Impossible d’activer le service worker PWA:', error);
+    });
+  });
+}
