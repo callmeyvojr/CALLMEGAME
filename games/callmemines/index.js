@@ -10,41 +10,49 @@ export default class CallmeMines extends BaseGame {
     this.size = 8;
     this.minesCount = 10;
     this.flagMode = false;
+    this.firstMove = true;
     this.revealed = 0;
     this.grid = Array.from({ length: this.size }, () =>
       Array.from({ length: this.size }, () => ({ mine: false, open: false, flag: false, adj: 0 }))
     );
-
-    let placed = 0;
-    while (placed < this.minesCount) {
-      const r = Math.floor(Math.random() * this.size);
-      const c = Math.floor(Math.random() * this.size);
-      if (!this.grid[r][c].mine) {
-        this.grid[r][c].mine = true;
-        placed += 1;
-      }
-    }
-
-    for (let r = 0; r < this.size; r++) {
-      for (let c = 0; c < this.size; c++) {
-        if (this.grid[r][c].mine) continue;
-        let cnt = 0;
-        for (let dr = -1; dr <= 1; dr++) {
-          for (let dc = -1; dc <= 1; dc++) {
-            const nr = r + dr, nc = c + dc;
-            if (nr >= 0 && nr < this.size && nc >= 0 && nc < this.size && this.grid[nr][nc].mine) cnt += 1;
-          }
-        }
-        this.grid[r][c].adj = cnt;
-      }
-    }
-
     this._renderBoard();
   }
 
   onTouchAction(action, pressed) {
-    if (pressed && action === 'flag') {
-      this._toggleFlagMode();
+    if (pressed && action === 'flag') this._toggleFlagMode();
+  }
+
+  _placeMines(safeRow, safeCol) {
+    const candidates = [];
+    for (let r = 0; r < this.size; r++) {
+      for (let c = 0; c < this.size; c++) {
+        const inSafeArea = Math.abs(r - safeRow) <= 1 && Math.abs(c - safeCol) <= 1;
+        if (!inSafeArea) candidates.push([r, c]);
+        this.grid[r][c].mine = false;
+        this.grid[r][c].adj = 0;
+      }
+    }
+
+    for (let i = candidates.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+    }
+    candidates.slice(0, this.minesCount).forEach(([r, c]) => {
+      this.grid[r][c].mine = true;
+    });
+
+    for (let r = 0; r < this.size; r++) {
+      for (let c = 0; c < this.size; c++) {
+        if (this.grid[r][c].mine) continue;
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            const nr = r + dr, nc = c + dc;
+            if (nr >= 0 && nr < this.size && nc >= 0 && nc < this.size && this.grid[nr][nc].mine) {
+              this.grid[r][c].adj += 1;
+            }
+          }
+        }
+      }
     }
   }
 
@@ -78,14 +86,14 @@ export default class CallmeMines extends BaseGame {
     stats.className = 'mines-stats';
     stats.innerHTML = `
       <span class="mines-counter" data-mines-flags></span>
-      <span class="mines-counter" data-mines-safe></span>
+      <span class="mines-counter" data-mines-safe aria-live="polite"></span>
     `;
     toolbar.appendChild(stats);
     wrap.appendChild(toolbar);
 
     const help = document.createElement('p');
     help.className = 'mines-help';
-    help.textContent = 'Touchez une case pour la révéler · activez le drapeau pour la marquer.';
+    help.textContent = 'Premier coup toujours sûr · touchez une case pour la révéler, ou activez le drapeau pour la marquer.';
     wrap.appendChild(help);
 
     const gridEl = document.createElement('div');
@@ -141,6 +149,12 @@ export default class CallmeMines extends BaseGame {
     }
     if (cell.flag) return;
 
+    if (this.firstMove) {
+      this._placeMines(r, c);
+      this.firstMove = false;
+    }
+    this.sound?.play('click');
+
     if (cell.mine) {
       btn.textContent = '✹';
       btn.classList.add('is-exploded');
@@ -167,26 +181,30 @@ export default class CallmeMines extends BaseGame {
     }
   }
 
-  _floodReveal(r, c) {
-    if (r < 0 || r >= this.size || c < 0 || c >= this.size) return;
-    const cell = this.grid[r][c];
-    if (cell.open || cell.flag || cell.mine) return;
+  _floodReveal(startRow, startCol) {
+    const pending = [[startRow, startCol]];
+    while (pending.length) {
+      const [r, c] = pending.pop();
+      if (r < 0 || r >= this.size || c < 0 || c >= this.size) continue;
+      const cell = this.grid[r][c];
+      if (cell.open || cell.flag || cell.mine) continue;
 
-    cell.open = true;
-    this.revealed += 1;
-    this.addScore(10);
-    this.sound?.play('click');
-    cell.el.classList.add('is-open');
-    cell.el.dataset.number = String(cell.adj);
-    cell.el.setAttribute('aria-label', cell.adj
-      ? `Ligne ${r + 1}, colonne ${c + 1}, ${cell.adj} mines à proximité`
-      : `Ligne ${r + 1}, colonne ${c + 1}, case vide révélée`);
-    if (cell.adj > 0) {
-      cell.el.textContent = String(cell.adj);
-    } else {
+      cell.open = true;
+      this.revealed += 1;
+      this.addScore(10);
+      cell.el.classList.add('is-open');
+      cell.el.dataset.number = String(cell.adj);
+      cell.el.setAttribute('aria-label', cell.adj
+        ? `Ligne ${r + 1}, colonne ${c + 1}, ${cell.adj} mines à proximité`
+        : `Ligne ${r + 1}, colonne ${c + 1}, case vide révélée`);
+      if (cell.adj > 0) {
+        cell.el.textContent = String(cell.adj);
+        continue;
+      }
+
       for (let dr = -1; dr <= 1; dr++) {
         for (let dc = -1; dc <= 1; dc++) {
-          if (dr !== 0 || dc !== 0) this._floodReveal(r + dr, c + dc);
+          if (dr !== 0 || dc !== 0) pending.push([r + dr, c + dc]);
         }
       }
     }

@@ -238,46 +238,134 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 /* Grille de cartes */
 .games-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 245px), 1fr));
+  gap: 18px;
 }
 
 .game-card {
+  min-width: 0;
+  height: 100%;
+  position: relative;
+  isolation: isolate;
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
+  border-radius: 16px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: transform var(--transition-fast), border-color var(--transition-fast);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.game-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--game-accent) 15%, transparent), transparent 70%);
+  opacity: 0;
+  transition: opacity 180ms ease;
 }
 
 .game-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(139, 92, 246, 0.55);
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--game-accent) 55%, var(--border-color));
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.28);
+}
+
+.game-card:hover::before {
+  opacity: 1;
 }
 
 .game-thumb {
-  height: 148px;
-  background: var(--bg-elevated);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-bottom: 1px solid var(--border-color);
+  display: block;
+  aspect-ratio: 2 / 1;
+  overflow: hidden;
   position: relative;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .game-thumb svg {
   width: 100%;
   height: 100%;
+  display: block;
+  transition: transform 280ms ease;
+}
+
+.game-card:hover .game-thumb svg {
+  transform: scale(1.035);
+}
+
+.game-thumb-badges {
+  position: absolute;
+  inset: 11px 11px auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.game-category-badge,
+.game-highlight {
+  display: inline-flex;
+  align-items: center;
+  min-height: 25px;
+  padding: 4px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: var(--radius-pill);
+  background: rgba(9, 12, 19, 0.72);
+  color: #e2e8f0;
+  font-size: 0.68rem;
+  font-weight: 750;
+  line-height: 1;
+  backdrop-filter: blur(8px);
+}
+
+.game-category-badge {
+  color: color-mix(in srgb, var(--game-accent) 72%, white);
+}
+
+.game-highlight {
+  border-color: color-mix(in srgb, var(--game-accent) 45%, transparent);
+  color: #f8fafc;
+}
+
+.game-highlight.is-new {
+  background: color-mix(in srgb, var(--game-accent) 72%, #111827);
+}
+
+.game-thumb-open {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 50%;
+  background: rgba(9, 12, 19, 0.64);
+  color: white;
+  font-size: 0.9rem;
+  opacity: 0;
+  transform: translate(-3px, 3px);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.game-card:hover .game-thumb-open,
+.game-thumb:focus-visible .game-thumb-open {
+  opacity: 1;
+  transform: translate(0, 0);
 }
 
 .game-card-body {
-  padding: 16px;
+  padding: 15px 16px 16px;
   display: flex;
   flex-direction: column;
   flex: 1;
-  gap: 10px;
+  gap: 9px;
 }
 
 .game-meta-top {
@@ -285,6 +373,7 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  min-height: 22px;
 }
 
 .badge {
@@ -306,29 +395,86 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 }
 
 .best-score-tag {
-  font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
   color: var(--text-secondary);
   font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.best-score-tag strong {
+  color: var(--text-primary);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.game-difficulty {
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
 }
 
 .game-title {
-  font-size: 1.08rem;
+  font-size: 1.04rem;
   font-weight: 700;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.015em;
+  line-height: 1.3;
 }
 
 .game-desc {
+  display: -webkit-box;
+  min-height: 2.7em;
+  overflow: hidden;
   color: var(--text-secondary);
   font-size: 0.88rem;
+  line-height: 1.45;
   flex: 1;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .game-card-footer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding-top: 6px;
+  gap: 9px;
+  padding-top: 5px;
+}
+
+.game-card-footer .btn {
+  min-height: 42px;
+}
+
+.game-card-footer .btn-ghost {
+  border: 1px solid var(--border-color);
+  padding-inline: 12px;
+}
+
+.game-card-footer .btn-primary {
+  flex: 1;
+}
+
+@media (max-width: 560px) {
+  .games-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .game-thumb {
+    aspect-ratio: 2.25 / 1;
+  }
+
+  .game-thumb-open {
+    opacity: 1;
+    transform: none;
+  }
+
+  .game-card-body {
+    padding: 14px 15px 15px;
+  }
 }
 
 /* Filtres Catalogue */

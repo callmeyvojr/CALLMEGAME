@@ -107,8 +107,12 @@ export const GAMES_CATALOG = [
     popular: false,
     isNew: true,
     accentColor: '#EC4899',
-    shortDesc: "Alignez 3 gemmes identiques ou plus pour déclencher des réactions en chaîne.",
-    instructions: ["Sélectionnez deux gemmes adjacentes pour les échanger et former des alignements de 3+."],
+    shortDesc: "Échangez des gemmes, créez des combos et marquez un maximum de points en 25 coups.",
+    instructions: [
+      "Échangez deux gemmes voisines pour créer une ligne de 3 gemmes identiques ou plus.",
+      "Les colonnes tombent après chaque combinaison et les réactions en chaîne rapportent des bonus.",
+      "Un échange sans combinaison est annulé ; le plateau est mélangé s'il n'y a plus de coup possible."
+    ],
     touchControls: []
   },
   {
@@ -147,8 +151,12 @@ export const GAMES_CATALOG = [
     popular: false,
     isNew: true,
     accentColor: '#A855F7',
-    shortDesc: "Partie d'échecs 2D simplifiée et lisible contre l'ordinateur.",
-    instructions: ["Sélectionnez une pièce puis cliquez sur l'une des cases de destination mises en évidence."],
+    shortDesc: "Jouez contre l'ordinateur avec les règles classiques, le roque et la prise en passant.",
+    instructions: [
+      "Sélectionnez une pièce blanche puis une case légale mise en évidence ; le roi ne peut pas être laissé en échec.",
+      "Roque, prise en passant, promotion automatique en dame, échec et mat et pat sont gérés.",
+      "Utilisez Annuler pour reprendre votre dernier coup."
+    ],
     touchControls: []
   },
   {
@@ -237,9 +245,13 @@ export const GAMES_CATALOG = [
     popular: false,
     isNew: true,
     accentColor: '#8B5CF6',
-    shortDesc: "Négociez les virages en dérapage contrôlé pour accumuler un maximum de points.",
-    instructions: ["Haut/W accélérer, Gauche/Droite tourner, Espace/Drift pour glisser dans les virages."],
-    touchControls: ["up", "left", "right", "drift"]
+    shortDesc: "Maîtrisez votre voiture, enchaînez les points de contrôle et marquez en driftant.",
+    instructions: [
+      "Haut/W/Z pour accélérer, Bas/S pour freiner ou reculer, Gauche/Droite pour tourner.",
+      "Maintenez Espace ou Drift en tournant à bonne vitesse pour marquer des points et augmenter le combo.",
+      "Passez les quatre points de contrôle dans l'ordre et restez sur la piste."
+    ],
+    touchControls: ["up", "down", "left", "right", "drift"]
   },
   {
     id: 'callmeword',

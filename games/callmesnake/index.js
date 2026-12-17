@@ -12,25 +12,33 @@ export default class CallmeSnake extends Canvas2DGame {
     this.snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
     this.dir = { x: 1, y: 0 };
     this.nextDir = { x: 1, y: 0 };
+    this.turnQueued = false;
     this._spawnFood();
     this._draw();
     this.setIntervalSafe(() => this._step(), 135);
   }
 
   _spawnFood() {
-    while (true) {
-      const fx = Math.floor(Math.random() * this.cols);
-      const fy = Math.floor(Math.random() * this.rows);
-      if (!this.snake.some((s) => s.x === fx && s.y === fy)) {
-        this.food = { x: fx, y: fy };
-        return;
+    const freeCells = [];
+    for (let y = 0; y < this.rows; y++) {
+      for (let x = 0; x < this.cols; x++) {
+        if (!this.snake.some((segment) => segment.x === x && segment.y === y)) {
+          freeCells.push({ x, y });
+        }
       }
     }
+    if (!freeCells.length) {
+      this.food = null;
+      this.triggerGameOver(this.score + 100);
+      return;
+    }
+    this.food = freeCells[Math.floor(Math.random() * freeCells.length)];
   }
 
   _queueDir(dx, dy) {
-    if (dx === -this.nextDir.x && dy === -this.nextDir.y) return;
+    if (this.turnQueued || (dx === -this.dir.x && dy === -this.dir.y)) return;
     this.nextDir = { x: dx, y: dy };
+    this.turnQueued = true;
   }
 
   onKeyDown(e) {
@@ -51,17 +59,20 @@ export default class CallmeSnake extends Canvas2DGame {
 
   _step() {
     this.dir = { ...this.nextDir };
+    this.turnQueued = false;
     const head = { x: this.snake[0].x + this.dir.x, y: this.snake[0].y + this.dir.y };
+    const eating = this.food && head.x === this.food.x && head.y === this.food.y;
 
     if (head.x < 0 || head.x >= this.cols || head.y < 0 || head.y >= this.rows) {
       return this.triggerGameOver();
     }
-    if (this.snake.some((seg) => seg.x === head.x && seg.y === head.y)) {
+    const occupied = eating ? this.snake : this.snake.slice(0, -1);
+    if (occupied.some((seg) => seg.x === head.x && seg.y === head.y)) {
       return this.triggerGameOver();
     }
 
     this.snake.unshift(head);
-    if (head.x === this.food.x && head.y === this.food.y) {
+    if (eating) {
       this.sound?.play('point');
       this.addScore(10);
       this._spawnFood();
@@ -73,28 +84,64 @@ export default class CallmeSnake extends Canvas2DGame {
 
   _draw() {
     this.clearScreen('#0B0D12');
-    this.ctx.strokeStyle = '#141821';
+    this.ctx.fillStyle = '#10151E';
+    this.ctx.fillRect(0, 0, this.width, this.height);
+    this.ctx.strokeStyle = '#1B2430';
+    this.ctx.lineWidth = 1;
     for (let x = 0; x <= this.width; x += this.grid) {
-      this.ctx.beginPath(); this.ctx.moveTo(x, 0); this.ctx.lineTo(x, this.height); this.ctx.stroke();
+      this.ctx.beginPath();
+      this.ctx.moveTo(x + 0.5, 0);
+      this.ctx.lineTo(x + 0.5, this.height);
+      this.ctx.stroke();
     }
     for (let y = 0; y <= this.height; y += this.grid) {
-      this.ctx.beginPath(); this.ctx.moveTo(0, y); this.ctx.lineTo(this.width, y); this.ctx.stroke();
+      this.ctx.beginPath();
+      this.ctx.moveTo(0, y + 0.5);
+      this.ctx.lineTo(this.width, y + 0.5);
+      this.ctx.stroke();
     }
 
-    this.ctx.fillStyle = '#8B5CF6';
-    this.ctx.beginPath();
-    this.ctx.arc(
-      this.food.x * this.grid + this.grid / 2,
-      this.food.y * this.grid + this.grid / 2,
-      this.grid * 0.38,
-      0,
-      Math.PI * 2
-    );
-    this.ctx.fill();
+    if (this.food) {
+      const cx = this.food.x * this.grid + this.grid / 2;
+      const cy = this.food.y * this.grid + this.grid / 2;
+      this.ctx.fillStyle = '#F9736B';
+      this.ctx.shadowColor = '#F9736B';
+      this.ctx.shadowBlur = 12;
+      this.ctx.beginPath();
+      this.ctx.arc(cx, cy, this.grid * 0.31, 0, Math.PI * 2);
+      this.ctx.fill();
+      this.ctx.shadowBlur = 0;
+      this.ctx.fillStyle = '#FCA5A5';
+      this.ctx.beginPath();
+      this.ctx.arc(cx - 3, cy - 3, 2, 0, Math.PI * 2);
+      this.ctx.fill();
+    }
 
     this.snake.forEach((seg, idx) => {
-      this.ctx.fillStyle = idx === 0 ? '#34D399' : '#10B981';
-      this.ctx.fillRect(seg.x * this.grid + 2, seg.y * this.grid + 2, this.grid - 4, this.grid - 4);
+      const inset = idx === 0 ? 2 : 3;
+      this.ctx.fillStyle = idx === 0 ? '#6EE7B7' : '#34D399';
+      this.ctx.beginPath();
+      this.ctx.roundRect(
+        seg.x * this.grid + inset,
+        seg.y * this.grid + inset,
+        this.grid - inset * 2,
+        this.grid - inset * 2,
+        idx === 0 ? 7 : 6
+      );
+      this.ctx.fill();
     });
+
+    const head = this.snake[0];
+    if (head) {
+      const eyeOffset = this.dir.x
+        ? [{ x: this.dir.x * 4, y: -4 }, { x: this.dir.x * 4, y: 4 }]
+        : [{ x: -4, y: this.dir.y * 4 }, { x: 4, y: this.dir.y * 4 }];
+      this.ctx.fillStyle = '#064E3B';
+      eyeOffset.forEach(({ x, y }) => {
+        this.ctx.beginPath();
+        this.ctx.arc(head.x * this.grid + this.grid / 2 + x, head.y * this.grid + this.grid / 2 + y, 1.8, 0, Math.PI * 2);
+        this.ctx.fill();
+      });
+    }
   }
 }
