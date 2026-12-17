@@ -1,5 +1,37 @@
 export const GAMES_CATALOG = [
   {
+    id: 'callmecar',
+    title: 'CALLMECAR',
+    category: 'Arcade',
+    difficulty: 'Moyen',
+    popular: false,
+    isNew: true,
+    accentColor: '#EF4444',
+    shortDesc: "Enchainez les dépassements à toute vitesse sur une route infinie inspirée des jeux d'arcade.",
+    instructions: [
+      "Gauche/Droite ou A/D pour changer de voie.",
+      "Évitez les voitures adverses et gagnez des points selon la distance parcourue.",
+      "La vitesse augmente progressivement avec votre distance."
+    ],
+    touchControls: ["left", "right"]
+  },
+  {
+    id: 'callmepac',
+    title: 'CALLMEPAC',
+    category: 'Arcade',
+    difficulty: 'Facile',
+    popular: false,
+    isNew: true,
+    accentColor: '#FACC15',
+    shortDesc: "Traversez le labyrinthe, avalez les pac-gommes et échappez aux fantômes.",
+    instructions: [
+      "Flèches ou ZQSD pour déplacer CallMePac.",
+      "Ramassez toutes les pac-gommes pour terminer le niveau.",
+      "Les grosses pac-gommes vous rendent invincible temporairement contre les fantômes."
+    ],
+    touchControls: ["up", "down", "left", "right"]
+  },
+  {
     id: 'callmesnake',
     title: 'CALLMESNAKE',
     category: 'Arcade',

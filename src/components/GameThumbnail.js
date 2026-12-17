@@ -1,4 +1,15 @@
 const GAME_ARTWORK = {
+  callmecar: `
+    <path d="M204 111c18-19 74-19 92 0l-12 16h-68z" fill="#111827" opacity=".7"/>
+    <path d="M224 82l12-27h27l18 27 8 28h-74z" fill="currentColor" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>
+    <path d="M237 58l-7 24h38l-7-24z" fill="#111827" stroke="#fff" stroke-opacity=".35"/>
+    <rect x="216" y="101" width="12" height="7" rx="3" fill="#fff"/><rect x="271" y="101" width="12" height="7" rx="3" fill="#fff"/>
+  `,
+  callmepac: `
+    <path d="M247 49a34 34 0 1 0 0 68l20-34z" fill="currentColor" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>
+    <circle cx="256" cy="68" r="3" fill="#111827"/>
+    <circle cx="211" cy="79" r="5" fill="#fff"/><circle cx="196" cy="79" r="4" fill="currentColor" fill-opacity=".7"/>
+  `,
   callmesnake: `
     <path d="M204 105c0-16 13-28 29-28h27c12 0 20-8 20-18 0-8-6-14-14-14-7 0-12 5-12 12" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round"/>
     <circle cx="266" cy="58" r="2" fill="#fff"/><circle cx="274" cy="58" r="2" fill="#fff"/>
