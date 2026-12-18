@@ -1,5 +1,21 @@
 export const GAMES_CATALOG = [
   {
+    id: 'callmedetective',
+    title: 'CALLMEDETECTIVE',
+    category: 'Stratégie',
+    difficulty: 'Difficile',
+    popular: true,
+    isNew: true,
+    accentColor: '#8B5CF6',
+    shortDesc: "Observe les indices, analyse les suspects et démêle les rôles secrets face à l'ordinateur.",
+    instructions: [
+      "Votre rôle est distribué secrètement à chaque manche.",
+      "Quand vous êtes policier, choisissez le voleur avant la fin du chronomètre de 10 secondes.",
+      "Le premier participant à atteindre 200 points remporte la partie."
+    ],
+    touchControls: []
+  },
+  {
     id: 'callmecar',
     title: 'CALLMECAR',
     category: 'Arcade',

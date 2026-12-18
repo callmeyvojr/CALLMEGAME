@@ -4,6 +4,7 @@ import { soundService } from '@services/SoundService.js';
 import { adService } from '@services/AdService.js';
 
 const GAME_LOADERS = {
+  callmedetective: () => import('@games/callmedetective/index.js'),
   callmecar: () => import('@games/callmecar/index.js'),
   callmepac: () => import('@games/callmepac/index.js'),
   callmesnake: () => import('@games/callmesnake/index.js'),

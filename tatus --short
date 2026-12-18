@@ -1,0 +1,15 @@
+warning: in the working copy of 'package-lock.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/components/Navbar.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/data/gamesCatalog.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/main.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/pages/PlayPage.js', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/styles/global.css', LF will be replaced by CRLF the next time Git touches it
+ package-lock.json        | 110 [32m+++++++++++++++++++++++++++++++++++++++++[m
+ package.json             |   3 [32m++[m
+ src/components/Navbar.js |  37 [32m+++++++++++++[m[31m-[m
+ src/data/gamesCatalog.js |  16 [32m++++++[m
+ src/main.js              |  54 [32m++++++++++++++++++[m[31m--[m
+ src/pages/PlayPage.js    |   1 [32m+[m
+ src/styles/global.css    | 125 [32m+++++++++++++++++++++++++++++++++++++++++++++++[m
+ 7 files changed, 341 insertions(+), 5 deletions(-)
