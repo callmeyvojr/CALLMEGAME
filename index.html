@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B0D12" />
   <meta name="application-name" content="CALLMEGAME" />
   <meta name="application-version" content="1.2.1" />
@@ -11,6 +11,27 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CALLMEGAME" />
   <meta name="description" content="CALLMEGAME — Plateforme web modulaire de jeux 2D gratuits. Jouez instantanément sur ordinateur, tablette ou smartphone." />
+  <script>
+    (function () {
+      var validThemes = [
+        'midnight-purple',
+        'cyber-neon',
+        'ocean-blue',
+        'crimson-red',
+        'emerald',
+        'sunset',
+        'arctic',
+        'gold-luxury'
+      ];
+      var themeId = 'midnight-purple';
+      try {
+        var savedTheme = localStorage.getItem('callmegame-theme');
+        if (validThemes.indexOf(savedTheme) !== -1) themeId = savedTheme;
+      } catch (_) {}
+      document.documentElement.dataset.theme = themeId;
+      document.documentElement.style.colorScheme = themeId === 'arctic' ? 'light' : 'dark';
+    })();
+  </script>
   <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
   <link rel="apple-touch-icon" href="/icons/icon-180.png" />
   <link rel="manifest" href="/manifest.webmanifest" />

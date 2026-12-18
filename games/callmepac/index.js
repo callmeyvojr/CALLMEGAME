@@ -320,7 +320,7 @@ export default class CallMePac extends Canvas2DGame {
   }
 
   _draw() {
-    this.clearScreen('#080B12');
+    this.clearScreen();
     this.ctx.fillStyle = '#101827';
     this.ctx.fillRect(0, 0, this.width, this.height);
 

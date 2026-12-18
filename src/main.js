@@ -1,5 +1,6 @@
 import '@styles/variables.css';
 import '@styles/global.css';
+import { initializeTheme } from '@services/ThemeService.js';
 import { renderNavbar } from '@components/Navbar.js';
 import { renderFooter } from '@components/Footer.js';
 import { renderHomePage } from '@pages/HomePage.js';
@@ -8,6 +9,7 @@ import { renderGameDetailPage } from '@pages/GameDetailPage.js';
 import { renderPlayPage, mountPlayPage } from '@pages/PlayPage.js';
 import { renderLoginPage, mountLoginPage } from '@pages/LoginPage.js';
 import { renderRegisterPage, mountRegisterPage } from '@pages/RegisterPage.js';
+import { renderSettingsPage, mountSettingsPage } from '@pages/SettingsPage.js';
 import { soundService } from '@services/SoundService.js';
 import { authService } from '@services/authService.js';
 
@@ -15,6 +17,8 @@ const appEl = document.getElementById('app');
 let cleanupCurrentPage = null;
 let currentUser = null;
 let authUnsubscribe = null;
+
+initializeTheme();
 
 function parseHashRoute() {
   const raw = window.location.hash.replace(/^#/, '') || '/';
@@ -52,6 +56,9 @@ async function renderRoute() {
   } else if (path === '/inscription') {
     pageHtml = renderRegisterPage();
     mountFn = mountRegisterPage;
+  } else if (path === '/parametres') {
+    pageHtml = renderSettingsPage();
+    mountFn = mountSettingsPage;
   } else {
     pageHtml = renderHomePage();
   }

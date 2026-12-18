@@ -180,7 +180,7 @@ export default class CallmeTetris extends Canvas2DGame {
   }
 
   _draw() {
-    this.clearScreen('#0B0D12');
+    this.clearScreen();
     const boardWidth = this.cols * this.cell;
     const boardHeight = this.rows * this.cell;
     this.ctx.fillStyle = '#111923';

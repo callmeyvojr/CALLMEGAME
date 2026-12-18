@@ -84,7 +84,7 @@ export default class CallmePong extends Canvas2DGame {
   }
 
   _draw() {
-    this.clearScreen('#0B0D12');
+    this.clearScreen();
     this.ctx.setLineDash([6, 6]);
     this.ctx.strokeStyle = '#252B38';
     this.ctx.beginPath();

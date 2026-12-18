@@ -16,6 +16,7 @@ export function renderNavbar(currentRoute = '/', currentUser = null) {
   const isCatalog = currentRoute.startsWith('/catalogue');
   const isLogin = currentRoute === '/connexion';
   const isRegister = currentRoute === '/inscription';
+  const isSettings = currentRoute === '/parametres';
   const displayName = currentUser
     ? (currentUser.user_metadata?.full_name
       || currentUser.user_metadata?.name
@@ -36,7 +37,7 @@ export function renderNavbar(currentRoute = '/', currentUser = null) {
         </nav>
 
         <div class="nav-actions">
-          <a href="#/catalogue" class="btn btn-primary btn-sm">Explorer</a>
+          <a href="#/catalogue" class="btn btn-primary btn-sm nav-explore">Explorer</a>
           ${currentUser ? `
             <span class="nav-user" title="${escapeHtml(currentUser.email || displayName)}">
               ${escapeHtml(displayName)}
@@ -55,6 +56,12 @@ export function renderNavbar(currentRoute = '/', currentUser = null) {
           <button type="button" id="toggleSoundBtn" class="icon-btn" title="${isMuted ? 'Activer le son' : 'Couper le son'}" aria-label="Activer ou couper le son">
             ${isMuted ? '🔇' : '🔊'}
           </button>
+          <a
+            href="#/parametres"
+            class="icon-btn ${isSettings ? 'active' : ''}"
+            title="Paramètres d'apparence"
+            aria-label="Paramètres d'apparence"
+          >⚙</a>
         </div>
       </div>
     </header>

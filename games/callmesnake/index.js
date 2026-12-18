@@ -83,7 +83,7 @@ export default class CallmeSnake extends Canvas2DGame {
   }
 
   _draw() {
-    this.clearScreen('#0B0D12');
+    this.clearScreen();
     this.ctx.fillStyle = '#10151E';
     this.ctx.fillRect(0, 0, this.width, this.height);
     this.ctx.strokeStyle = '#1B2430';

@@ -11,10 +11,21 @@ export class Canvas2DGame extends BaseGame {
     this.canvas.height = height;
     this.ctx = this.canvas.getContext('2d');
     this.container.appendChild(this.canvas);
+
+    this._handleThemeChange = () => {
+      if (this.isRunning && typeof this._draw === 'function') {
+        this._draw();
+      }
+    };
+    window.addEventListener('callmegame-theme-change', this._handleThemeChange);
+    this.registerCleanup(() => {
+      window.removeEventListener('callmegame-theme-change', this._handleThemeChange);
+    });
   }
 
-  clearScreen(bg = '#0B0D12') {
-    this.ctx.fillStyle = bg;
+  clearScreen(bg) {
+    const resolvedBg = bg || getComputedStyle(document.documentElement).getPropertyValue('--bg-primary').trim();
+    this.ctx.fillStyle = resolvedBg;
     this.ctx.fillRect(0, 0, this.width, this.height);
   }
 }
